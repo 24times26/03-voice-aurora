@@ -18,145 +18,142 @@
     -webkit-tap-highlight-color: transparent;
   }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  .ui {
-    position: fixed; inset: 0;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
-             calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    pointer-events: none;
+
+  [hidden] { display: none !important; }
+  .scene-picker, .tools, #btnShot, .panel {
+    position: fixed;
+    z-index: 1;
   }
-  header {
-    align-self: center; max-width: min(92vw, 42rem); text-align: center;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, .85);
-    transition: opacity .25s ease, transform .25s ease;
+  .scene-picker {
+    top: calc(8px + env(safe-area-inset-top));
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
   }
-  header.hidden { opacity: 0; transform: translateY(-12px); pointer-events: none; }
-  .eyebrow {
-    margin: 0 0 8px; font-size: 10px; letter-spacing: .34em;
-    text-transform: uppercase; color: #c3dff1;
+  .scene-picker output {
+    min-width: 88px;
+    text-align: center;
+    font-size: .84rem;
+    text-shadow: 0 2px 10px #000;
   }
-  h1 {
-    margin: 0; font-size: clamp(26px, 7vw, 42px);
-    letter-spacing: .14em; font-weight: 300;
+  .tools {
+    left: calc(10px + env(safe-area-inset-left));
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    display: flex;
+    gap: 4px;
   }
-  .tagline {
-    margin: 8px 0 0; color: #b9efe1; font-size: clamp(14px, 4vw, 17px);
+  #btnShot {
+    right: calc(10px + env(safe-area-inset-right));
+    bottom: calc(10px + env(safe-area-inset-bottom));
   }
-  #status {
-    margin: 10px auto 0; max-width: 38rem; min-height: 1.4em;
-    font-size: clamp(13px, 3.6vw, 15px); line-height: 1.45; color: #d8e5f2;
+  .icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(8, 17, 30, .52);
+    color: #c8d8ec;
+    cursor: pointer;
   }
-  .dock {
-    pointer-events: auto;
-    align-self: center; width: min(100%, 760px);
-    padding: 15px; border-radius: 28px;
-    background: rgba(7, 18, 34, .72);
-    border: 1px solid rgba(255,255,255,.12);
-    backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: 0 15px 50px rgba(0, 0, 0, .32);
+  .icon:hover, .icon[aria-expanded="true"] { background: #23364c; }
+  .icon[aria-pressed="true"] { color: #8aefce; }
+  .icon:focus-visible, input:focus-visible { outline: 2px solid #8aefce; outline-offset: 2px; }
+  .icon:disabled { opacity: .55; cursor: wait; }
+  .icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6;
+    stroke-linecap: round; stroke-linejoin: round; }
+  .panel {
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: calc(62px + env(safe-area-inset-bottom));
+    width: min(260px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(9, 19, 33, .95);
+    border: 1px solid #293a4e;
+    font-size: .83rem;
+    line-height: 1.4;
   }
-  .meter {
-    height: 4px; width: min(100%, 420px); margin: 0 auto 14px;
-    background: rgba(255,255,255,.10); overflow: hidden; border-radius: 999px;
-  }
-  #level {
-    height: 100%; width: 100%; transform: scaleX(0); transform-origin: left center;
-    background: linear-gradient(90deg, #58f5ae, #62e8ff, #f59fff);
-    box-shadow: 0 0 18px rgba(98, 232, 255, .45);
-  }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-  .controls { margin-bottom: 10px; }
-  .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-  .btn {
-    appearance: none; border: 0; cursor: pointer; font: inherit;
-    min-height: 48px; padding: 12px 20px; border-radius: 999px;
-    color: #061320; background: linear-gradient(135deg, #3ee6a8, #59d4ff);
-    font-size: 15px; font-weight: 650;
-    box-shadow: 0 8px 24px rgba(39, 209, 209, .20);
-  }
-  .btn.secondary {
-    color: #e8f0f8; background: rgba(255,255,255,.07);
-    border: 1px solid rgba(255,255,255,.14); box-shadow: none;
-  }
-  .btn.tab[aria-pressed="true"] {
-    color: #061320; background: linear-gradient(135deg, #91ff7b, #6ff7d9);
-  }
-  .btn:active { transform: scale(.97); }
-  .btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
-  .btn:disabled { opacity: .65; cursor: wait; }
-  #error {
-    margin: 12px auto 0; max-width: 38rem; padding: 11px 14px;
-    background: rgba(127, 29, 29, .9); border-radius: 14px;
-    border: 1px solid rgba(248, 113, 113, .95); color: #fecaca;
-    font-size: 14px; line-height: 1.45; text-align: center;
-  }
-  .hint {
-    margin: 12px 0 0; font-size: 12px; color: #b2c2d2; text-align: center;
-  }
-  @media (max-width: 600px) {
-    .dock { padding: 12px; }
-    .btn { min-height: 44px; padding: 10px 16px; font-size: 14px; }
-  }
-  @media (max-height: 560px) {
-    .tagline, .hint { display: none; }
-    .ui { padding-top: 10px; padding-bottom: 10px; }
-  }
+  .panel p { margin: 0; }
+  #status { margin-top: 6px; color: #becfe2; }
+  #error, #shotError { color: #ffc0ba; }
+  #shotError { margin: 0; right: 12px; left: auto; }
+  label { display: flex; justify-content: space-between; gap: 8px; }
+  #sensitivity { width: 100%; margin: 9px 0 2px; accent-color: #8aefce; }
 </style>
 </head>
 <body>
-<canvas id="scene"></canvas>
-<div class="ui">
-  <header id="hero">
-    <p class="eyebrow">24times26 · Tür 03</p>
-    <h1>Voice Aurora</h1>
-    <p class="tagline">Mehr echte Polarlicht-Vibes, gesteuert von deiner Stimme.</p>
-    <p id="status" role="status">Starte das Mikrofon und summe, um die Aurora sichtbar zu machen.</p>
-  </header>
-  <div class="dock">
-    <div class="meter" aria-hidden="true"><div id="level"></div></div>
-    <div class="row controls">
-      <button id="btnStart" class="btn" type="button">🎤 Mikrofon starten</button>
-      <button id="btnShot" class="btn secondary" type="button">↓ Bild speichern</button>
-      <button id="btnZen" class="btn secondary" type="button" aria-pressed="false">Zen</button>
-    </div>
-    <div class="scene-tabs" aria-label="Vordergrund auswählen">
-      <button class="btn secondary tab" type="button" data-scene="mountains" aria-pressed="true">Matterhorn</button>
-      <button class="btn secondary tab" type="button" data-scene="forest" aria-pressed="false">Wald</button>
-      <button class="btn secondary tab" type="button" data-scene="city" aria-pressed="false">Seattle</button>
-    </div>
-    <p id="error" role="alert" hidden></p>
-    <p class="hint">Tonhöhe färbt die Aurora, Lautstärke gibt Breite, Glanz und Partikelsturm. Audio bleibt lokal im Browser.</p>
+
+<canvas id="scene" tabindex="0" aria-label="Nachthimmel. Klicken oder Eingabetaste drücken, um die Bedienung wieder einzublenden."></canvas>
+<div id="controls">
+  <nav class="scene-picker" aria-label="Landschaft wechseln">
+    <button id="previousScene" class="icon" type="button" aria-label="Vorherige Landschaft" title="Vorherige Landschaft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <output id="sceneName" aria-live="polite">Matterhorn</output>
+    <button id="nextScene" class="icon" type="button" aria-label="Nächste Landschaft" title="Nächste Landschaft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </nav>
+  <div class="tools">
+    <button id="btnStart" class="icon" type="button" aria-label="Mikrofon" title="Mikrofon" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1 M12 18v4 M9 22h6"/></svg></button>
+    <button id="btnMenu" class="icon" type="button" aria-label="Empfindlichkeit" title="Empfindlichkeit" aria-controls="settings" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16 M4 12h16 M4 18h16 M8 4v4 M16 10v4 M10 16v4"/></svg></button>
+    <button id="btnInfo" class="icon" type="button" aria-label="Informationen" title="Informationen" aria-controls="info" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10v7 M12 7h.01 M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0"/></svg></button>
+    <button id="btnZen" class="icon" type="button" aria-label="Vollbild" title="Vollbild" ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M20 15v5h-5"/></svg></button>
   </div>
+  <div class="panel" id="settings" hidden>
+    <label for="sensitivity">Empfindlichkeit <output id="sensitivityValue" for="sensitivity">100 %</output></label>
+    <input id="sensitivity" type="range" min="25" max="400" value="100" step="5">
+  </div>
+  <div class="panel" id="info" hidden>
+    <p><strong>Voice Aurora</strong></p>
+    <p>Summe oder singe ins Mikrofon. Die Tonhöhe färbt das Licht und die Lautstärke verändert seine Stärke. Das Audiosignal bleibt im Browser.</p>
+    <p id="status" role="status"></p>
+  </div>
+  <p class="panel" id="error" role="alert" hidden></p>
 </div>
+<button id="btnShot" class="icon" type="button" aria-label="Bild speichern" title="Bild speichern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg></button>
+<p class="panel" id="shotError" role="alert" hidden></p>
 <script>
 (() => {
   'use strict';
 
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
-  const hero = document.getElementById('hero');
+
+  const controls = document.getElementById('controls');
   const statusEl = document.getElementById('status');
   const errorEl = document.getElementById('error');
+  const shotError = document.getElementById('shotError');
   const btnStart = document.getElementById('btnStart');
   const btnShot = document.getElementById('btnShot');
   const btnZen = document.getElementById('btnZen');
-  const levelEl = document.getElementById('level');
-  const sceneButtons = Array.from(document.querySelectorAll('.tab'));
+  const btnMenu = document.getElementById('btnMenu');
+  const btnInfo = document.getElementById('btnInfo');
+  const settings = document.getElementById('settings');
+  const info = document.getElementById('info');
+  const sensitivity = document.getElementById('sensitivity');
+  const sensitivityValue = document.getElementById('sensitivityValue');
+  const sceneName = document.getElementById('sceneName');
 
-  const STAR_COUNT = 220;
+  const STAR_COUNT = 86;
   const PIXELS_PER_LAYER = 220;
   const AURORA_POINTS = 120;
   const FOREGROUND = { mountains: 'mountains', forest: 'forest', city: 'city' };
 
   let W = 0, H = 0, DPR = 1, horizonY = 0;
   let stars = [];
+  const scenes = Object.values(FOREGROUND);
+  const sceneNames = { mountains: 'Matterhorn', forest: 'Wald', city: 'Seattle' };
   let scene = FOREGROUND.mountains;
+  let lastFrame = null;
+  let micGain = 1;
+  let moonHour = -1, moonPhase = 0;
   let mountainNear = [], mountainFar = [];
   let forestTrees = [];
 
   let audioCtx = null, analyser = null, stream = null;
   let freqData = null, waveData = null;
-  let running = false, starting = false, zen = false;
+  let running = false, starting = false;
   let smoothVolume = 0, smoothHue = 170, smoothBrightness = 0;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -173,21 +170,50 @@
   function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
   function hideError() { errorEl.hidden = true; errorEl.textContent = ''; }
 
-  function setScene(next) {
-    scene = next;
-    sceneButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.scene === next)));
-    const titles = { mountains: 'Matterhorn', forest: 'Wald', city: 'Seattle' };
-    setStatus((running ? 'Aurora aktiv. ' : 'Bereit. ') + 'Vordergrund: ' + titles[next] + '.');
-    rebuildForeground();
+
+  function moveScene(direction) {
+    scene = scenes[(scenes.indexOf(scene) + direction + scenes.length) % scenes.length];
+    sceneName.textContent = sceneNames[scene];
   }
 
-  sceneButtons.forEach(btn => btn.addEventListener('click', () => setScene(btn.dataset.scene)));
+  document.getElementById('previousScene').addEventListener('click', () => moveScene(-1));
+  document.getElementById('nextScene').addEventListener('click', () => moveScene(1));
+
+  function showPanel(button) {
+    const opening = button.getAttribute('aria-expanded') === 'false';
+    hideError();
+    settings.hidden = button !== btnMenu || !opening;
+    info.hidden = button !== btnInfo || !opening;
+    btnMenu.setAttribute('aria-expanded', String(!settings.hidden));
+    btnInfo.setAttribute('aria-expanded', String(!info.hidden));
+  }
+
+  btnMenu.addEventListener('click', () => showPanel(btnMenu));
+  btnInfo.addEventListener('click', () => showPanel(btnInfo));
+  sensitivity.addEventListener('input', () => {
+    micGain = Number(sensitivity.value) / 100;
+    sensitivityValue.textContent = sensitivity.value + ' %';
+  });
+
+  function restoreControls() {
+    if (!controls.hidden) return;
+    controls.hidden = false;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    btnZen.focus();
+  }
 
   btnZen.addEventListener('click', () => {
-    zen = !zen;
-    btnZen.setAttribute('aria-pressed', String(zen));
-    btnZen.textContent = zen ? 'UI zeigen' : 'Zen';
-    hero.classList.toggle('hidden', zen);
+    controls.hidden = true;
+    shotError.hidden = true;
+    canvas.focus();
+    if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {});
+  });
+  canvas.addEventListener('click', restoreControls);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' || (event.target === canvas && event.key === 'Enter')) restoreControls();
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) restoreControls();
   });
 
   function buildStars() {
@@ -196,9 +222,9 @@
     for (let i = 0; i < STAR_COUNT; i++) {
       stars.push({
         x: random() * W,
-        y: random() * horizonY * 0.95,
-        r: 0.35 + random() * 1.6,
-        alpha: 0.25 + random() * 0.75,
+        y: random() * horizonY * 0.9,
+        r: 0.3 + random() * 0.95,
+        alpha: 0.12 + random() * 0.48,
         phase: random() * Math.PI * 2,
         speed: 0.2 + random() * 1.2
       });
@@ -301,46 +327,77 @@
     return { hz: null, rms };
   }
 
-  function analyseAudio() {
+
+  function approach(current, target, seconds, dt) {
+    return target + (current - target) * Math.exp(-dt / seconds);
+  }
+
+  function analyseAudio(dt) {
+    let volume = 0, brightness = 0;
     if (analyser && freqData && waveData) {
-      analyser.getByteFrequencyData(freqData);
-      let weighted = 0, sum = 0, energy = 0;
-      for (let i = 1; i < freqData.length; i++) {
-        const v = freqData[i] / 255;
-        energy += v;
-        weighted += i * v;
-        sum += v;
-      }
-      const avgEnergy = energy / freqData.length;
       const pitch = estimatePitchAutocorrelation();
-      const hue = hueFromPitch(pitch && pitch.hz ? pitch.hz : (120 + (sum ? weighted / sum : 0)) * 2.8);
-      const rms = pitch.rms;
-      const volume = rms < 0.008 ? 0 : Math.min(1, (rms - 0.008) * 8 + avgEnergy * 0.3);
-      const brightness = volume ? Math.min(1, avgEnergy * 1.8 + volume * 0.65) : 0;
-
-      smoothVolume += (volume - smoothVolume) * (volume > smoothVolume ? 0.18 : 0.08);
-      smoothHue += (hue - smoothHue) * 0.10;
-      smoothBrightness += (brightness - smoothBrightness) * 0.08;
-    } else {
-      smoothVolume = 0;
-      smoothBrightness = 0;
+      const level = pitch.rms * micGain;
+      if (level > 0.008) {
+        analyser.getByteFrequencyData(freqData);
+        let weighted = 0, sum = 0;
+        for (let i = 1; i < freqData.length; i++) {
+          sum += freqData[i];
+          weighted += i * freqData[i];
+        }
+        const avgEnergy = sum / (255 * freqData.length);
+        const hue = hueFromPitch(pitch.hz || (120 + (sum ? weighted / sum : 0)) * 2.8);
+        volume = Math.min(1, (level - 0.008) * 8);
+        brightness = Math.min(1, volume * 0.9 + Math.min(volume, avgEnergy * 1.8));
+        smoothHue = approach(smoothHue, hue, 0.16, dt);
+      }
     }
-
-    levelEl.style.transform = 'scaleX(' + (running ? Math.min(1, smoothVolume * 1.6) : 0) + ')';
+    smoothVolume = approach(smoothVolume, volume, volume > smoothVolume ? 0.10 : 1.55, dt);
+    smoothBrightness = approach(smoothBrightness, brightness, brightness > smoothBrightness ? 0.15 : 1.55, dt);
     return { volume: smoothVolume, hue: smoothHue, brightness: smoothBrightness };
+  }
+
+  function drawMoon() {
+    const hour = Math.floor(Date.now() / 3600000);
+    if (hour !== moonHour) {
+      moonHour = hour;
+      // Mean lunation anchored to the 6 Jan 2000 new moon (NASA GSFC phase catalog).
+      const cycle = (hour - Date.UTC(2000, 0, 6, 18, 14) / 3600000) / (29.530588 * 24);
+      moonPhase = cycle - Math.floor(cycle);
+    }
+    const terminator = Math.cos(moonPhase * Math.PI * 2);
+    const litSide = moonPhase < 0.5 ? 1 : -1;
+    const x = W * 0.81, y = horizonY * 0.27;
+    const radius = Math.max(7, Math.min(W, H) * 0.021);
+    ctx.fillStyle = '#0b1424';
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    if (terminator > 0.995) return;
+    ctx.fillStyle = '#afbad0';
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const a = i / 24 * Math.PI;
+      ctx.lineTo(x + litSide * radius * Math.sin(a), y - radius * Math.cos(a));
+    }
+    for (let i = 24; i >= 0; i--) {
+      const a = i / 24 * Math.PI;
+      ctx.lineTo(x + litSide * radius * terminator * Math.sin(a), y - radius * Math.cos(a));
+    }
+    ctx.closePath();
+    ctx.fill();
   }
 
   function drawSky(t) {
     const g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#020510');
-    g.addColorStop(0.46, '#081230');
-    g.addColorStop(0.72, '#132754');
+    g.addColorStop(0, '#030610');
+    g.addColorStop(0.46, '#091222');
+    g.addColorStop(0.72, '#142239');
     g.addColorStop(1, '#040814');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
     const haze = ctx.createRadialGradient(W * 0.5, H * 0.55, 0, W * 0.5, H * 0.55, W * 0.6);
-    haze.addColorStop(0, 'rgba(40, 130, 170, 0.08)');
+    haze.addColorStop(0, 'rgba(40, 100, 145, 0.045)');
     haze.addColorStop(1, 'rgba(0, 0, 0, 0)');
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, W, H);
@@ -489,29 +546,18 @@
     }
   }
 
-  function draw(t) {
-    const audio = analyseAudio();
-    const visibility = Math.min(1, Math.max(0, (audio.volume - 0.005) * 30));
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, W, H);
-    if (visibility === 0) return;
 
-    ctx.save();
-    ctx.globalAlpha = visibility;
+  function frame(now) {
+    const dt = lastFrame === null ? 1 / 60 : (now - lastFrame) / 1000;
+    lastFrame = now;
+    const t = reducedMotion.matches ? 0 : now / 1000;
+    const audio = analyseAudio(dt);
     drawSky(t);
-    ctx.restore();
-
-    drawAurora(t, audio);
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, visibility * 2);
+    drawMoon();
+    if (audio.brightness + audio.volume > 0.006) drawAurora(t, audio);
     if (scene === FOREGROUND.mountains) drawMountains();
     else if (scene === FOREGROUND.forest) drawForest();
     else drawCity();
-    ctx.restore();
-  }
-
-  function frame(now) {
-    draw(reducedMotion.matches ? 0 : now / 1000);
     requestAnimationFrame(frame);
   }
 
@@ -546,8 +592,8 @@
       freqData = new Uint8Array(analyser.frequencyBinCount);
       waveData = new Float32Array(analyser.fftSize);
       running = true;
-      btnStart.textContent = '■ Mikrofon stoppen';
-      setStatus('Aurora aktiv. Stimme verändert Farben, Breite und Pixelsturm.');
+      btnStart.setAttribute('aria-pressed', 'true');
+      setStatus('Mikrofon aktiv.');
     } catch (err) {
       if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
       if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
@@ -572,8 +618,8 @@
     if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
     analyser = null; freqData = null; waveData = null;
-    btnStart.textContent = '🎤 Mikrofon starten';
-    setStatus('Gestoppt. Du kannst die Szenen weiter ausprobieren oder das Mikrofon neu starten.');
+    btnStart.setAttribute('aria-pressed', 'false');
+    setStatus('Mikrofon aus.');
   }
 
   btnStart.addEventListener('click', () => {
@@ -581,31 +627,34 @@
     if (running) stopAudio(); else startAudio();
   });
 
+
   btnShot.addEventListener('click', () => {
-    hideError();
-    try {
-      const out = document.createElement('canvas');
-      out.width = canvas.width;
-      out.height = canvas.height;
-      out.getContext('2d').drawImage(canvas, 0, 0);
-      const url = out.toDataURL('image/png');
-      const name = 'voice-aurora-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setStatus('Bild gespeichert: ' + name);
-    } catch (e) {
-      showError('Screenshot fehlgeschlagen: ' + (e && e.message ? e.message : e));
-    }
+    shotError.hidden = true;
+    btnShot.style.visibility = 'hidden';
+    // Export only the canvas backing store, with its full device-pixel resolution.
+    canvas.toBlob(blob => {
+      btnShot.style.visibility = '';
+      btnShot.focus();
+      if (!blob) {
+        shotError.textContent = 'Das Bild konnte nicht gespeichert werden.';
+        shotError.hidden = false;
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'voice-aurora-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
   });
 
   window.addEventListener('pagehide', stopAudio);
   window.addEventListener('resize', resize);
   resize();
-  setScene(FOREGROUND.mountains);
+  setStatus('Mikrofon aus.');
   requestAnimationFrame(frame);
 })();
 </script>
