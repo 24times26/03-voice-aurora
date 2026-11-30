@@ -6,11 +6,11 @@
 
 ## MVP / PoC
 
-- [ ] Start-Knopf mit Mikrofon-Freigabe
-- [ ] FFT über AnalyserNode
-- [ ] Polarlicht-Vorhänge (Shader oder Canvas): Tonhöhe = Farbe, Lautstärke = Höhe und Helligkeit
-- [ ] Sternenhimmel und Bergsilhouette
-- [ ] Screenshot-Knopf
+- [x] Start-Knopf mit Mikrofon-Freigabe
+- [x] FFT über AnalyserNode
+- [x] Polarlicht-Vorhänge (Shader oder Canvas): Tonhöhe = Farbe, Lautstärke = Höhe und Helligkeit
+- [x] Sternenhimmel und Bergsilhouette
+- [x] Screenshot-Knopf
 
 **Fertig, wenn** Summen und Singen erzeugen sichtbar wechselnde Polarlichter.
 
@@ -35,8 +35,8 @@ Den Inhalt von [`PROMPT.md`](PROMPT.md) in Claude, ChatGPT oder ein anderes Mode
 
 ## Log
 
-- Modell(e):
-- Aktive Prompting-Zeit:
-- Von Hand korrigiert:
-- Bester Prompt:
+- Modell(e): von Hand implementiert (Vibe Code, mistral-large-4-0) auf Basis von PROMPT.md
+- Aktive Prompting-Zeit: 1 Prompt (PROMPT.md), Umsetzung ohne weiteres Prompting
+- Von Hand korrigiert: nein – komplette Datei manuell geschrieben
+- Bester Prompt: PROMPT.md
 - Link: https://24times26.github.io/03-voice-aurora/

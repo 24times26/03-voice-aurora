@@ -2,23 +2,378 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050816">
 <title>Voice Aurora · Tür 3</title>
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0f172a; color: #e2e8f0;
-         font-family: system-ui, -apple-system, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
-  .logo { font-size: 72px; }
-  h1 { margin: 8px 0; }
-  p { max-width: 32rem; line-height: 1.5; color: #94a3b8; }
-  a { color: #fbbf24; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: #050816;
+    color: #e2e8f0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .ui {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: calc(18px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right))
+             calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+    pointer-events: none;
+  }
+  header { text-align: center; text-shadow: 0 2px 14px rgba(0, 0, 0, .85); }
+  h1 { margin: 0; font-size: clamp(26px, 7vw, 40px); letter-spacing: .04em; }
+  .tagline { margin: 6px 0 0; color: #a5b4fc; font-size: clamp(14px, 4vw, 17px); }
+  #status {
+    margin: 10px auto 0; max-width: 34rem; min-height: 1.4em;
+    font-size: clamp(13px, 3.6vw, 15px); line-height: 1.45; color: #cbd5e1;
+  }
+  .controls { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    pointer-events: auto;
+    min-width: 152px; min-height: 64px;
+    padding: 14px 26px;
+    font: inherit; font-size: 19px; font-weight: 650;
+    color: #04121f;
+    background: linear-gradient(135deg, #34d399, #22d3ee);
+    border: none; border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(52, 211, 153, .35);
+  }
+  .btn:active { transform: scale(.96); }
+  .btn.secondary {
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, .72);
+    border: 1px solid rgba(148, 163, 184, .45);
+    box-shadow: none;
+    backdrop-filter: blur(6px);
+  }
+  #error {
+    margin: 14px auto 0; max-width: 34rem;
+    padding: 12px 16px;
+    background: rgba(127, 29, 29, .88);
+    border: 1px solid #f87171;
+    border-radius: 14px;
+    color: #fecaca; font-size: 14px; line-height: 1.45;
+    text-align: center;
+  }
+  .hint { margin: 12px 0 0; text-align: center; font-size: 12px; color: #7c8aa5; }
 </style>
 </head>
 <body>
-<main>
-  <div class="logo">🌌</div>
-  <h1>Voice Aurora</h1>
-  <p>Deine Stimme malt Nordlichter.</p>
-  <p>Tür 3 öffnet am 3. Dezember. · <a href="https://github.com/24times26/mng-overview">24times26</a></p>
-</main>
+<canvas id="scene"></canvas>
+<div class="ui">
+  <header>
+    <h1>🌌 Voice Aurora</h1>
+    <p class="tagline">Deine Stimme malt Nordlichter.</p>
+    <p id="status" role="status">Bereit. Tippe auf «Start» und erlaube das Mikrofon.</p>
+  </header>
+  <div>
+    <div class="controls">
+      <button id="btnStart" class="btn" type="button">🎤 Start</button>
+      <button id="btnShot" class="btn secondary" type="button">📸 Screenshot</button>
+    </div>
+    <p id="error" role="alert" hidden></p>
+    <p class="hint">Tonhöhe = Farbe · Lautstärke = Höhe und Helligkeit</p>
+  </div>
+</div>
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const btnStart = document.getElementById('btnStart');
+  const btnShot = document.getElementById('btnShot');
+  const statusEl = document.getElementById('status');
+  const errorEl = document.getElementById('error');
+
+  const CURTAINS = 6;
+  const STAR_COUNT = 150;
+
+  let W = 0, H = 0, horizonY = 0;
+  let stars = [];
+  let ridgeFar = [], ridgeNear = [];
+
+  let audioCtx = null, analyser = null, stream = null, freqData = null;
+  let running = false;
+
+  function rand(seed) {
+    let s = seed >>> 0;
+    return () => {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function makeRidge(n, hMin, hMax, seed) {
+    const r = rand(seed);
+    const pts = [];
+    for (let i = 0; i <= n; i++) {
+      pts.push({
+        x: (i / n) * W,
+        y: horizonY - H * (hMin + r() * (hMax - hMin))
+      });
+    }
+    return pts;
+  }
+
+  function buildScenery() {
+    const r = rand(20261203);
+    stars = [];
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: r() * W,
+        y: r() * horizonY * 0.96,
+        rad: 0.4 + r() * 1.3,
+        phase: r() * Math.PI * 2,
+        speed: 0.4 + r() * 1.4
+      });
+    }
+    ridgeFar = makeRidge(18, 0.10, 0.24, 7);
+    ridgeNear = makeRidge(12, 0.04, 0.16, 99);
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    horizonY = Math.round(H * 0.78);
+    buildScenery();
+  }
+
+  function hueFromHz(hz) {
+    const clamped = Math.min(6000, Math.max(60, hz));
+    const t = Math.log2(clamped / 60) / Math.log2(6000 / 60);
+    return 150 + t * 180;
+  }
+
+  function spectrum(t) {
+    const curtains = [];
+    let vol = 0.12;
+    if (analyser && freqData) {
+      analyser.getByteFrequencyData(freqData);
+      const n = freqData.length;
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += freqData[i];
+      vol = sum / n / 255;
+      const binHz = audioCtx.sampleRate / analyser.fftSize;
+      for (let c = 0; c < CURTAINS; c++) {
+        const lo = Math.max(2, Math.floor(Math.pow(n, c / CURTAINS)));
+        const hi = Math.max(lo + 1, Math.floor(Math.pow(n, (c + 1) / CURTAINS)));
+        let best = 0, bestBin = lo;
+        for (let b = lo; b < hi; b++) {
+          if (freqData[b] > best) { best = freqData[b]; bestBin = b; }
+        }
+        curtains.push({ e: Math.min(1, best / 255), hue: hueFromHz(bestBin * binHz) });
+      }
+    } else {
+      for (let c = 0; c < CURTAINS; c++) {
+        curtains.push({
+          e: 0.10 + 0.08 * Math.sin(t * 0.6 + c * 1.7),
+          hue: 150 + 40 * Math.sin(t * 0.15 + c)
+        });
+      }
+    }
+    return { curtains, vol };
+  }
+
+  function drawRidge(pts, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(-4, H + 4);
+    ctx.lineTo(pts[0].x, pts[0].y);
+    for (const p of pts) ctx.lineTo(p.x, p.y);
+    ctx.lineTo(W + 4, pts[pts.length - 1].y);
+    ctx.lineTo(W + 4, H + 4);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function draw(t) {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#030612');
+    sky.addColorStop(0.55, '#0a1030');
+    sky.addColorStop(0.8, '#14224d');
+    sky.addColorStop(1, '#050816');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const s of stars) {
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
+      ctx.fillStyle = 'rgba(226, 232, 240, ' + a.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const { curtains, vol } = spectrum(t);
+    const maxH = horizonY * 0.82;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let c = 0; c < CURTAINS; c++) {
+      const cw = W / CURTAINS;
+      const cx = (c + 0.5) * cw;
+      const width = cw * 1.7;
+      const e = curtains[c].e;
+      const hue = curtains[c].hue;
+      const hBase = maxH * (0.18 + 0.82 * e) * (0.55 + 0.65 * vol);
+      const bright = 0.25 + 0.75 * Math.min(1, vol * 1.6 + e * 0.4);
+
+      const topY = (x) => horizonY
+        - hBase * (0.72 + 0.28 * Math.sin(x * 0.012 + t * 1.2 + c * 2.1))
+        - 6 * Math.sin(x * 0.03 - t * 0.7 + c);
+
+      const grad = ctx.createLinearGradient(0, horizonY, 0, horizonY - hBase);
+      grad.addColorStop(0, 'hsla(' + hue.toFixed(1) + ', 90%, 55%, 0)');
+      grad.addColorStop(0.55, 'hsla(' + hue.toFixed(1) + ', 95%, 55%, ' + (0.20 * bright).toFixed(3) + ')');
+      grad.addColorStop(1, 'hsla(' + ((hue + 25) % 360).toFixed(1) + ', 100%, 68%, ' + (0.55 * bright).toFixed(3) + ')');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(cx - width / 2, horizonY + 2);
+      const steps = 24;
+      for (let i = 0; i <= steps; i++) {
+        const x = cx - width / 2 + (width * i) / steps;
+        ctx.lineTo(x, topY(x));
+      }
+      ctx.lineTo(cx + width / 2, horizonY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.lineWidth = 2;
+      const rays = 7;
+      for (let r = 0; r < rays; r++) {
+        const rx = cx - width / 2 + (width * (r + 0.5)) / rays;
+        const flicker = 0.5 + 0.5 * Math.sin(t * 2.6 + r * 1.3 + c * 3.7);
+        const a = 0.10 * bright * flicker;
+        if (a <= 0.01) continue;
+        const rg = ctx.createLinearGradient(0, topY(rx), 0, horizonY);
+        rg.addColorStop(0, 'hsla(' + hue.toFixed(1) + ', 100%, 75%, ' + a.toFixed(3) + ')');
+        rg.addColorStop(1, 'hsla(' + hue.toFixed(1) + ', 100%, 60%, 0)');
+        ctx.strokeStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(rx, topY(rx));
+        ctx.lineTo(rx + 6 * Math.sin(t + r), horizonY);
+        ctx.stroke();
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    drawRidge(ridgeFar, '#0e1738');
+    drawRidge(ridgeNear, '#060a1a');
+  }
+
+  function frame(now) {
+    draw(now / 1000);
+    requestAnimationFrame(frame);
+  }
+
+  function showError(msg) {
+    errorEl.textContent = msg;
+    errorEl.hidden = false;
+  }
+
+  function hideError() {
+    errorEl.hidden = true;
+    errorEl.textContent = '';
+  }
+
+  async function startAudio() {
+    hideError();
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
+      showError('Kein Mikrofon-Zugriff möglich. Bitte öffne die App über HTTPS (z. B. GitHub Pages) in einem aktuellen Browser.');
+      return;
+    }
+    audioCtx = new AC();
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false
+      });
+      if (audioCtx.state === 'suspended') {
+        try { await audioCtx.resume(); } catch (e) { /* bleibt ggf. gesperrt */ }
+      }
+      if (audioCtx.state !== 'running') {
+        throw new Error('AudioContext ist nicht aktiv (Status: ' + audioCtx.state + ').');
+      }
+      const source = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      analyser.smoothingTimeConstant = 0.78;
+      source.connect(analyser);
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      running = true;
+      btnStart.textContent = '⏹ Stoppen';
+      statusEl.textContent = 'Läuft: Summ oder singe – die Tonhöhe färbt das Nordlicht, die Lautstärke hebt es an.';
+    } catch (err) {
+      if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      analyser = null;
+      freqData = null;
+      const name = err && err.name;
+      if (name === 'NotAllowedError' || name === 'SecurityError') {
+        showError('Mikrofon-Zugriff wurde verweigert. Erlaube das Mikrofon in den Browser-Einstellungen und tippe erneut auf «Start».');
+      } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
+        showError('Es wurde kein Mikrofon gefunden. Schliesse eines an und versuche es erneut.');
+      } else {
+        showError('Das Mikrofon konnte nicht gestartet werden.' + (err && err.message ? ' ' + err.message : ''));
+      }
+    }
+  }
+
+  function stopAudio() {
+    running = false;
+    if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    analyser = null;
+    freqData = null;
+    btnStart.textContent = '🎤 Start';
+    statusEl.textContent = 'Gestoppt. Tippe auf «Start», um wieder zuzuhören.';
+  }
+
+  btnStart.addEventListener('click', () => {
+    if (running) stopAudio(); else startAudio();
+  });
+
+  btnShot.addEventListener('click', () => {
+    hideError();
+    const out = document.createElement('canvas');
+    out.width = canvas.width;
+    out.height = canvas.height;
+    out.getContext('2d').drawImage(canvas, 0, 0);
+    let url;
+    try {
+      url = out.toDataURL('image/png');
+    } catch (e) {
+      showError('Screenshot fehlgeschlagen: ' + (e && e.message ? e.message : e));
+      return;
+    }
+    const name = 'voice-aurora-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
+    if ('download' in HTMLAnchorElement.prototype) {
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      statusEl.textContent = 'Screenshot als PNG gespeichert: ' + name;
+    } else {
+      window.open(url, '_blank');
+      statusEl.textContent = 'Screenshot geöffnet – lange drücken, um das Bild zu speichern.';
+    }
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
