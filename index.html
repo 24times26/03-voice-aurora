@@ -78,7 +78,7 @@
       <button id="btnShot" class="btn secondary" type="button">📸 Screenshot</button>
     </div>
     <p id="error" role="alert" hidden></p>
-    <p class="hint">Tonhöhe = Farbe · Lautstärke = Höhe und Helligkeit</p>
+    <p class="hint">Tonhöhe = Farbe · Lautstärke = Länge und Helligkeit</p>
   </div>
 </div>
 <script>
@@ -92,7 +92,7 @@
   const statusEl = document.getElementById('status');
   const errorEl = document.getElementById('error');
 
-  const CURTAINS = 6;
+  const CURTAINS = 8;
   const STAR_COUNT = 150;
 
   let W = 0, H = 0, horizonY = 0;
@@ -139,7 +139,7 @@
   }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * dpr);
@@ -215,53 +215,85 @@
     }
 
     const { curtains, vol } = spectrum(t);
-    const maxH = horizonY * 0.82;
+    const anchorY = H * 0.12;
     ctx.globalCompositeOperation = 'lighter';
     for (let c = 0; c < CURTAINS; c++) {
       const cw = W / CURTAINS;
       const cx = (c + 0.5) * cw;
-      const width = cw * 1.7;
+      const width = cw * 1.35;
       const e = curtains[c].e;
       const hue = curtains[c].hue;
-      const hBase = maxH * (0.18 + 0.82 * e) * (0.55 + 0.65 * vol);
+      const len = H * 0.42 * (0.25 + 0.75 * e) * (0.55 + 0.65 * vol);
       const bright = 0.25 + 0.75 * Math.min(1, vol * 1.6 + e * 0.4);
 
-      const topY = (x) => horizonY
-        - hBase * (0.72 + 0.28 * Math.sin(x * 0.012 + t * 1.2 + c * 2.1))
-        - 6 * Math.sin(x * 0.03 - t * 0.7 + c);
+      const topY = (x) => anchorY + H * 0.05 * Math.sin(x * 0.008 + t * 0.9 + c * 2.0);
+      const botY = (x) => topY(x) + len * (0.75 + 0.25 * Math.sin(x * 0.015 - t * 1.1 + c * 1.3))
+        + 5 * Math.sin(x * 0.03 + t * 0.6 + c);
 
-      const grad = ctx.createLinearGradient(0, horizonY, 0, horizonY - hBase);
-      grad.addColorStop(0, 'hsla(' + hue.toFixed(1) + ', 90%, 55%, 0)');
-      grad.addColorStop(0.55, 'hsla(' + hue.toFixed(1) + ', 95%, 55%, ' + (0.20 * bright).toFixed(3) + ')');
-      grad.addColorStop(1, 'hsla(' + ((hue + 25) % 360).toFixed(1) + ', 100%, 68%, ' + (0.55 * bright).toFixed(3) + ')');
+      const grad = ctx.createLinearGradient(0, anchorY, 0, anchorY + len);
+      grad.addColorStop(0, 'hsla(' + ((hue + 170) % 360).toFixed(1) + ', 100%, 72%, ' + (0.28 * bright).toFixed(3) + ')');
+      grad.addColorStop(0.15, 'hsla(' + hue.toFixed(1) + ', 100%, 68%, ' + (0.55 * bright).toFixed(3) + ')');
+      grad.addColorStop(0.55, 'hsla(' + hue.toFixed(1) + ', 95%, 58%, ' + (0.20 * bright).toFixed(3) + ')');
+      grad.addColorStop(1, 'hsla(' + ((hue + 20) % 360).toFixed(1) + ', 90%, 50%, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(cx - width / 2, horizonY + 2);
-      const steps = 24;
+      ctx.moveTo(cx - width / 2, topY(cx - width / 2));
+      const steps = 40;
       for (let i = 0; i <= steps; i++) {
         const x = cx - width / 2 + (width * i) / steps;
         ctx.lineTo(x, topY(x));
       }
-      ctx.lineTo(cx + width / 2, horizonY + 2);
+      for (let i = steps; i >= 0; i--) {
+        const x = cx - width / 2 + (width * i) / steps;
+        ctx.lineTo(x, botY(x));
+      }
       ctx.closePath();
       ctx.fill();
 
-      ctx.lineWidth = 2;
-      const rays = 7;
+      ctx.lineWidth = 1;
+      const rays = 18;
       for (let r = 0; r < rays; r++) {
         const rx = cx - width / 2 + (width * (r + 0.5)) / rays;
         const flicker = 0.5 + 0.5 * Math.sin(t * 2.6 + r * 1.3 + c * 3.7);
-        const a = 0.10 * bright * flicker;
+        const a = 0.09 * bright * flicker;
         if (a <= 0.01) continue;
-        const rg = ctx.createLinearGradient(0, topY(rx), 0, horizonY);
-        rg.addColorStop(0, 'hsla(' + hue.toFixed(1) + ', 100%, 75%, ' + a.toFixed(3) + ')');
+        const rLen = botY(rx) * (0.65 + 0.35 * Math.abs(Math.sin(r * 2.7 + c * 1.9 + t * 0.8)));
+        const rg = ctx.createLinearGradient(0, topY(rx), 0, rLen);
+        rg.addColorStop(0, 'hsla(' + hue.toFixed(1) + ', 100%, 80%, ' + a.toFixed(3) + ')');
         rg.addColorStop(1, 'hsla(' + hue.toFixed(1) + ', 100%, 60%, 0)');
         ctx.strokeStyle = rg;
         ctx.beginPath();
         ctx.moveTo(rx, topY(rx));
-        ctx.lineTo(rx + 6 * Math.sin(t + r), horizonY);
+        ctx.lineTo(rx + 5 * Math.sin(t + r), rLen);
         ctx.stroke();
       }
+
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'hsla(' + ((hue + 25) % 360).toFixed(1) + ', 100%, 75%, ' + (0.22 * bright).toFixed(3) + ')';
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const x = cx - width / 2 + (width * i) / steps;
+        if (i === 0) ctx.moveTo(x, botY(x)); else ctx.lineTo(x, botY(x));
+      }
+      ctx.stroke();
+    }
+
+    const arcSteps = 40;
+    ctx.lineWidth = Math.max(5, H * 0.04);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < arcSteps; i++) {
+      const c = Math.min(CURTAINS - 1, Math.floor((i / arcSteps) * CURTAINS));
+      const hue = curtains[c].hue;
+      const bright = 0.25 + 0.75 * Math.min(1, vol * 1.6 + curtains[c].e * 0.4);
+      const x0 = (i / arcSteps) * W;
+      const x1 = ((i + 1) / arcSteps) * W;
+      const y0 = anchorY + H * 0.05 * Math.sin(x0 * 0.008 + t * 0.9 + c * 2.0);
+      const y1 = anchorY + H * 0.05 * Math.sin(x1 * 0.008 + t * 0.9 + c * 2.0);
+      ctx.strokeStyle = 'hsla(' + hue.toFixed(1) + ', 100%, 65%, ' + (0.10 * bright).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.stroke();
     }
     ctx.globalCompositeOperation = 'source-over';
 
@@ -311,7 +343,7 @@
       freqData = new Uint8Array(analyser.frequencyBinCount);
       running = true;
       btnStart.textContent = '⏹ Stoppen';
-      statusEl.textContent = 'Läuft: Summ oder singe – die Tonhöhe färbt das Nordlicht, die Lautstärke hebt es an.';
+      statusEl.textContent = 'Läuft: Summ oder singe – die Tonhöhe färbt das Nordlicht, die Lautstärke macht es länger und heller.';
     } catch (err) {
       if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
       if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
