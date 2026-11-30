@@ -12,9 +12,9 @@
   body {
     margin: 0;
     overflow: hidden;
-    background: #050816;
-    color: #e2e8f0;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #040713;
+    color: #ecf5ff;
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     -webkit-tap-highlight-color: transparent;
   }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
@@ -25,68 +25,107 @@
              calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
     pointer-events: none;
   }
-  header { text-align: center; text-shadow: 0 2px 14px rgba(0, 0, 0, .85); }
-  h1 { margin: 0; font-size: clamp(26px, 7vw, 40px); letter-spacing: .04em; }
-  .tagline { margin: 6px 0 0; color: #a5b4fc; font-size: clamp(14px, 4vw, 17px); }
+  header {
+    align-self: center; max-width: min(92vw, 42rem); text-align: center;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .85);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  header.hidden { opacity: 0; transform: translateY(-12px); pointer-events: none; }
+  .eyebrow {
+    margin: 0 0 8px; font-size: 10px; letter-spacing: .34em;
+    text-transform: uppercase; color: #c3dff1;
+  }
+  h1 {
+    margin: 0; font-size: clamp(26px, 7vw, 42px);
+    letter-spacing: .14em; font-weight: 300;
+  }
+  .tagline {
+    margin: 8px 0 0; color: #b9efe1; font-size: clamp(14px, 4vw, 17px);
+  }
   #status {
-    margin: 10px auto 0; max-width: 34rem; min-height: 1.4em;
-    font-size: clamp(13px, 3.6vw, 15px); line-height: 1.45; color: #cbd5e1;
+    margin: 10px auto 0; max-width: 38rem; min-height: 1.4em;
+    font-size: clamp(13px, 3.6vw, 15px); line-height: 1.45; color: #d8e5f2;
   }
-  .controls { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-  .btn {
+  .dock {
     pointer-events: auto;
-    min-width: 152px; min-height: 64px;
-    padding: 14px 26px;
-    font: inherit; font-size: 19px; font-weight: 650;
-    color: #04121f;
-    background: linear-gradient(135deg, #34d399, #22d3ee);
-    border: none; border-radius: 18px;
-    cursor: pointer;
-    box-shadow: 0 6px 24px rgba(52, 211, 153, .35);
+    align-self: center; width: min(100%, 760px);
+    padding: 15px; border-radius: 28px;
+    background: rgba(7, 18, 34, .72);
+    border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 15px 50px rgba(0, 0, 0, .32);
   }
-  .btn:active { transform: scale(.96); }
+  .meter {
+    height: 4px; width: min(100%, 420px); margin: 0 auto 14px;
+    background: rgba(255,255,255,.10); overflow: hidden; border-radius: 999px;
+  }
+  #level {
+    height: 100%; width: 100%; transform: scaleX(0); transform-origin: left center;
+    background: linear-gradient(90deg, #58f5ae, #62e8ff, #f59fff);
+    box-shadow: 0 0 18px rgba(98, 232, 255, .45);
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .controls { margin-bottom: 10px; }
+  .scene-tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .btn {
+    appearance: none; border: 0; cursor: pointer; font: inherit;
+    min-height: 48px; padding: 12px 20px; border-radius: 999px;
+    color: #061320; background: linear-gradient(135deg, #3ee6a8, #59d4ff);
+    font-size: 15px; font-weight: 650;
+    box-shadow: 0 8px 24px rgba(39, 209, 209, .20);
+  }
   .btn.secondary {
-    color: #e2e8f0;
-    background: rgba(15, 23, 42, .72);
-    border: 1px solid rgba(148, 163, 184, .45);
-    box-shadow: none;
-    backdrop-filter: blur(6px);
+    color: #e8f0f8; background: rgba(255,255,255,.07);
+    border: 1px solid rgba(255,255,255,.14); box-shadow: none;
   }
+  .btn.tab[aria-pressed="true"] {
+    color: #061320; background: linear-gradient(135deg, #91ff7b, #6ff7d9);
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+  .btn:disabled { opacity: .65; cursor: wait; }
   #error {
-    margin: 14px auto 0; max-width: 34rem;
-    padding: 12px 16px;
-    background: rgba(127, 29, 29, .88);
-    border: 1px solid #f87171;
-    border-radius: 14px;
-    color: #fecaca; font-size: 14px; line-height: 1.45;
-    text-align: center;
+    margin: 12px auto 0; max-width: 38rem; padding: 11px 14px;
+    background: rgba(127, 29, 29, .9); border-radius: 14px;
+    border: 1px solid rgba(248, 113, 113, .95); color: #fecaca;
+    font-size: 14px; line-height: 1.45; text-align: center;
   }
-  .hint { margin: 12px 0 0; text-align: center; font-size: 12px; color: #7c8aa5; }
-
-header{align-self:center;max-width:34rem}h1{font-weight:300;letter-spacing:.12em}.tagline{color:#b8e8df}
-.eyebrow{font-size:10px;letter-spacing:.3em;color:#b6d7df;text-transform:uppercase}
-.dock{align-self:center;width:min(100%,460px);padding:16px;border:1px solid #ffffff20;border-radius:26px;background:#071322b8;backdrop-filter:blur(18px)}
-.btn{min-height:48px;min-width:0;font-size:15px;border-radius:999px;padding:12px 20px}.btn:focus-visible{outline:2px solid white;outline-offset:4px}.btn:disabled{opacity:.6;cursor:wait}
-.meter{height:3px;margin:0 auto 14px;width:75%;background:#ffffff18;border-radius:4px;overflow:hidden}#level{height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#4debb2,#a6e8ff,#d6a1ff)}
-.hint{color:#aabccf}@media(max-height:500px){.ui{padding:8px 12px}.dock{padding:8px}.hint,.tagline{display:none}h1{font-size:24px}}
+  .hint {
+    margin: 12px 0 0; font-size: 12px; color: #b2c2d2; text-align: center;
+  }
+  @media (max-width: 600px) {
+    .dock { padding: 12px; }
+    .btn { min-height: 44px; padding: 10px 16px; font-size: 14px; }
+  }
+  @media (max-height: 560px) {
+    .tagline, .hint { display: none; }
+    .ui { padding-top: 10px; padding-bottom: 10px; }
+  }
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <div class="ui">
-  <header>
-    <p class="eyebrow">24times26 · Tür 03</p><h1>Voice Aurora</h1>
-    <p class="tagline">Deine Stimme malt Nordlichter.</p>
-    <p id="status" role="status">Bereit. Tippe auf «Start» und erlaube das Mikrofon.</p>
+  <header id="hero">
+    <p class="eyebrow">24times26 · Tür 03</p>
+    <h1>Voice Aurora</h1>
+    <p class="tagline">Mehr echte Polarlicht-Vibes, gesteuert von deiner Stimme.</p>
+    <p id="status" role="status">Starte das Mikrofon und summe, um die Aurora sichtbar zu machen.</p>
   </header>
   <div class="dock">
     <div class="meter" aria-hidden="true"><div id="level"></div></div>
-    <div class="controls">
-      <button id="btnStart" class="btn" type="button">🎤 Start</button>
-      <button id="btnShot" class="btn secondary" type="button">↓ Bild speichern</button><button id="btnQuiet" class="btn secondary" type="button" aria-pressed="false">Zen</button>
+    <div class="row controls">
+      <button id="btnStart" class="btn" type="button">🎤 Mikrofon starten</button>
+      <button id="btnShot" class="btn secondary" type="button">↓ Bild speichern</button>
+      <button id="btnZen" class="btn secondary" type="button" aria-pressed="false">Zen</button>
+    </div>
+    <div class="scene-tabs" aria-label="Vordergrund auswählen">
+      <button class="btn secondary tab" type="button" data-scene="mountains" aria-pressed="true">Matterhorn</button>
+      <button class="btn secondary tab" type="button" data-scene="forest" aria-pressed="false">Wald</button>
+      <button class="btn secondary tab" type="button" data-scene="city" aria-pressed="false">Seattle</button>
     </div>
     <p id="error" role="alert" hidden></p>
-    <p class="hint">Summe tief oder hoch, flüstere oder singe. · Audio bleibt auf deinem Gerät.</p>
+    <p class="hint">Tonhöhe färbt die Aurora, Lautstärke gibt Breite, Glanz und Partikelsturm. Audio bleibt lokal im Browser.</p>
   </div>
 </div>
 <script>
@@ -95,173 +134,399 @@ header{align-self:center;max-width:34rem}h1{font-weight:300;letter-spacing:.12em
 
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
-  const btnStart = document.getElementById('btnStart');
-  const btnShot = document.getElementById('btnShot');
+  const hero = document.getElementById('hero');
   const statusEl = document.getElementById('status');
   const errorEl = document.getElementById('error');
+  const btnStart = document.getElementById('btnStart');
+  const btnShot = document.getElementById('btnShot');
+  const btnZen = document.getElementById('btnZen');
+  const levelEl = document.getElementById('level');
+  const sceneButtons = Array.from(document.querySelectorAll('.tab'));
 
-  const CURTAINS = 8;
-  const STAR_COUNT = 150;
+  const STAR_COUNT = 220;
+  const PIXELS_PER_LAYER = 220;
+  const AURORA_POINTS = 120;
+  const FOREGROUND = { mountains: 'mountains', forest: 'forest', city: 'city' };
 
-  let W = 0, H = 0, horizonY = 0;
+  let W = 0, H = 0, DPR = 1, horizonY = 0;
   let stars = [];
-  let ridgeFar = [], ridgeNear = [];
+  let scene = FOREGROUND.mountains;
+  let mountainNear = [], mountainFar = [];
+  let forestTrees = [];
 
-  let audioCtx = null, analyser = null, stream = null, freqData = null;
-  let running=false,starting=false,waveData=null,volume=0,pitchHue=155;
-const level=document.getElementById('level'),quietBtn=document.getElementById('btnQuiet');
-quietBtn.addEventListener('click',()=>{const quiet=quietBtn.getAttribute('aria-pressed')!=='true';quietBtn.setAttribute('aria-pressed',String(quiet));document.querySelector('header').style.visibility=quiet?'hidden':'visible';quietBtn.textContent=quiet?'UI zeigen':'Zen';});
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let audioCtx = null, analyser = null, stream = null;
+  let freqData = null, waveData = null;
+  let running = false, starting = false, zen = false;
+  let smoothVolume = 0, smoothHue = 170, smoothBrightness = 0;
 
-  function rand(seed) {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function rng(seed) {
     let s = seed >>> 0;
-    return () => {
+    return function () {
       s = (s * 1664525 + 1013904223) >>> 0;
       return s / 4294967296;
     };
   }
 
-  function makeRidge(n, hMin, hMax, seed) {
-    const r = rand(seed);
-    const pts = [];
-    for (let i = 0; i <= n; i++) {
-      pts.push({
-        x: (i / n) * W,
-        y: horizonY - H * (hMin + r() * (hMax - hMin))
-      });
-    }
-    return pts;
+  function setStatus(msg) { statusEl.textContent = msg; }
+  function showError(msg) { errorEl.textContent = msg; errorEl.hidden = false; }
+  function hideError() { errorEl.hidden = true; errorEl.textContent = ''; }
+
+  function setScene(next) {
+    scene = next;
+    sceneButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.scene === next)));
+    const titles = { mountains: 'Matterhorn', forest: 'Wald', city: 'Seattle' };
+    setStatus((running ? 'Aurora aktiv. ' : 'Bereit. ') + 'Vordergrund: ' + titles[next] + '.');
+    rebuildForeground();
   }
 
-  function buildScenery() {
-    const r = rand(20261203);
+  sceneButtons.forEach(btn => btn.addEventListener('click', () => setScene(btn.dataset.scene)));
+
+  btnZen.addEventListener('click', () => {
+    zen = !zen;
+    btnZen.setAttribute('aria-pressed', String(zen));
+    btnZen.textContent = zen ? 'UI zeigen' : 'Zen';
+    hero.classList.toggle('hidden', zen);
+  });
+
+  function buildStars() {
+    const random = rng(42000);
     stars = [];
     for (let i = 0; i < STAR_COUNT; i++) {
       stars.push({
-        x: r() * W,
-        y: r() * horizonY * 0.96,
-        rad: 0.4 + r() * 1.3,
-        phase: r() * Math.PI * 2,
-        speed: 0.4 + r() * 1.4
+        x: random() * W,
+        y: random() * horizonY * 0.95,
+        r: 0.35 + random() * 1.6,
+        alpha: 0.25 + random() * 0.75,
+        phase: random() * Math.PI * 2,
+        speed: 0.2 + random() * 1.2
       });
     }
-    ridgeFar = makeRidge(18, 0.10, 0.24, 7);
-    ridgeNear = makeRidge(12, 0.04, 0.16, 99);
+  }
+
+
+  function ridge(profile, scale) {
+    return profile.map(([x, height]) => ({ x: x * W, y: horizonY - height * scale }));
+  }
+
+  function rebuildForeground() {
+    const scale = Math.min(H, W * 1.25);
+    mountainFar = ridge([[0,.08],[.07,.14],[.13,.12],[.20,.19],[.26,.15],[.32,.20],
+      [.39,.13],[.56,.12],[.64,.19],[.71,.15],[.77,.22],[.84,.17],[.91,.19],[1,.12]], scale);
+    // Steile Ostwand und gezackter Hörnligrat des Matterhorns.
+    mountainNear = ridge([[0,.03],[.16,.065],[.25,.092],[.30,.126],[.34,.136],[.39,.192],
+      [.43,.221],[.465,.287],[.49,.351],[.501,.359],[.511,.339],[.526,.32],[.544,.264],
+      [.56,.23],[.589,.215],[.614,.174],[.654,.153],[.687,.117],[.76,.096],[.85,.065],[1,.04]], scale);
+
+    const random = rng(91237);
+    forestTrees = [];
+    for (let layer = 0; layer < 2; layer++) {
+      for (let x = -12; x < W + 18; x += scale * (0.019 + random() * 0.032)) {
+        const height = scale * (0.068 + random() ** 1.5 * 0.17) * (layer ? 1 : 0.72);
+        const width = height * (0.12 + random() * 0.13);
+        const base = horizonY + scale * (layer ? 0.03 : -0.01) + random() * height * 0.15;
+        const lean = (random() - 0.5) * width * 0.8;
+        const tips = [];
+        for (const side of [-1, 1]) {
+          const edge = [];
+          let depth = 0.10 + random() * 0.05;
+          while (depth < 0.92) {
+            const center = x + lean * (1 - depth);
+            const spread = width * depth * (0.72 + random() * 0.48);
+            edge.push([center + side * spread * 0.33, base - height * (1 - depth + 0.035)]);
+            edge.push([center + side * spread, base - height * (1 - depth - random() * 0.055)]);
+            edge.push([center + side * spread * 0.48, base - height * (1 - depth - 0.04)]);
+            depth += 0.055 + random() * 0.068;
+          }
+          tips.push(edge);
+        }
+        forestTrees.push({ layer, x, base, width, height, outline: [
+          [x + lean, base - height], ...tips[0], [x - width * 0.08, base],
+          [x + width * 0.08, base], ...tips[1].reverse()
+        ] });
+      }
+    }
+    buildStars();
   }
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    DPR = Math.min(window.devicePixelRatio || 1, 2.5);
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     horizonY = Math.round(H * 0.78);
-    buildScenery();
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    rebuildForeground();
   }
 
-  function hueFromHz(hz) {
-    const clamped = Math.min(6000, Math.max(60, hz));
-    const t = Math.log2(clamped / 60) / Math.log2(6000 / 60);
-    return 150 + t * 180;
+  function hueFromPitch(hz) {
+    const min = 75, max = 850;
+    const clamped = Math.min(max, Math.max(min, hz || min));
+    const t = Math.log2(clamped / min) / Math.log2(max / min);
+    return 120 + t * 190;
   }
 
-  function spectrum(t){
-    let target=0,hue=pitchHue;
-    if(analyser&&waveData){
-      analyser.getFloatTimeDomainData(waveData);
-      let sum=0;for(const v of waveData)sum+=v*v;
-      target=Math.min(1,Math.max(0,(Math.sqrt(sum/waveData.length)-.008)*7));
-      if(target>.025){
-        const min=Math.floor(audioCtx.sampleRate/950),max=Math.min(Math.floor(audioCtx.sampleRate/70),waveData.length/2);
-        let prev=0,prev2=0;
-        for(let d=min;d<=max;d++){
-          let cross=0,a=0,b=0;
-          for(let i=0;i<waveData.length-max;i+=3){const x=waveData[i],y=waveData[i+d];cross+=x*y;a+=x*x;b+=y*y;}
-          const corr=cross/Math.sqrt(a*b+1e-12);
-          if(prev>prev2&&prev>corr&&prev>.78){hue=145+Math.max(0,Math.min(1,Math.log2(audioCtx.sampleRate/(d-1)/75)/3.6))*150;break;}
-          prev2=prev;prev=corr;
-        }
+  function estimatePitchAutocorrelation() {
+    if (!audioCtx || !waveData) return null;
+    analyser.getFloatTimeDomainData(waveData);
+    const size = waveData.length;
+    let rms = 0;
+    for (let i = 0; i < size; i++) rms += waveData[i] * waveData[i];
+    rms = Math.sqrt(rms / size);
+    if (rms < 0.01) return { hz: null, rms };
+
+    const minLag = Math.floor(audioCtx.sampleRate / 950);
+    const maxLag = Math.min(Math.floor(audioCtx.sampleRate / 70), Math.floor(size / 2));
+    let bestLag = -1;
+    let bestCorr = 0;
+
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let sum = 0, normA = 0, normB = 0;
+      for (let i = 0; i < size - lag; i += 2) {
+        const a = waveData[i];
+        const b = waveData[i + lag];
+        sum += a * b;
+        normA += a * a;
+        normB += b * b;
       }
-    }else{target=.22+.09*Math.sin(t*.55);hue=155+35*Math.sin(t*.12);}
-    volume+=(target-volume)*(target>volume?.22:.07);pitchHue+=(hue-pitchHue)*.09;
-    level.style.transform='scaleX('+(running?volume:0)+')';return {vol:volume,hue:pitchHue};
+      const corr = sum / Math.sqrt(normA * normB + 1e-12);
+      if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
+    }
+
+    if (bestLag > 0 && bestCorr > 0.72) {
+      return { hz: audioCtx.sampleRate / bestLag, rms };
+    }
+    return { hz: null, rms };
   }
-  function drawRidge(pts, color) {
+
+  function analyseAudio() {
+    if (analyser && freqData && waveData) {
+      analyser.getByteFrequencyData(freqData);
+      let weighted = 0, sum = 0, energy = 0;
+      for (let i = 1; i < freqData.length; i++) {
+        const v = freqData[i] / 255;
+        energy += v;
+        weighted += i * v;
+        sum += v;
+      }
+      const avgEnergy = energy / freqData.length;
+      const pitch = estimatePitchAutocorrelation();
+      const hue = hueFromPitch(pitch && pitch.hz ? pitch.hz : (120 + (sum ? weighted / sum : 0)) * 2.8);
+      const rms = pitch.rms;
+      const volume = rms < 0.008 ? 0 : Math.min(1, (rms - 0.008) * 8 + avgEnergy * 0.3);
+      const brightness = volume ? Math.min(1, avgEnergy * 1.8 + volume * 0.65) : 0;
+
+      smoothVolume += (volume - smoothVolume) * (volume > smoothVolume ? 0.18 : 0.08);
+      smoothHue += (hue - smoothHue) * 0.10;
+      smoothBrightness += (brightness - smoothBrightness) * 0.08;
+    } else {
+      smoothVolume = 0;
+      smoothBrightness = 0;
+    }
+
+    levelEl.style.transform = 'scaleX(' + (running ? Math.min(1, smoothVolume * 1.6) : 0) + ')';
+    return { volume: smoothVolume, hue: smoothHue, brightness: smoothBrightness };
+  }
+
+  function drawSky(t) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#020510');
+    g.addColorStop(0.46, '#081230');
+    g.addColorStop(0.72, '#132754');
+    g.addColorStop(1, '#040814');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    const haze = ctx.createRadialGradient(W * 0.5, H * 0.55, 0, W * 0.5, H * 0.55, W * 0.6);
+    haze.addColorStop(0, 'rgba(40, 130, 170, 0.08)');
+    haze.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = haze;
+    ctx.fillRect(0, 0, W, H);
+
+    for (const star of stars) {
+      const a = star.alpha * (0.55 + 0.45 * Math.sin(t * star.speed + star.phase));
+      ctx.fillStyle = 'rgba(235, 243, 255,' + a.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+
+  const particles = (() => {
+    const random = rng(734579);
+    return Array.from({ length: PIXELS_PER_LAYER }, () => ({
+      u: random(), phase: random(), speed: 0.08 + random() * 0.18,
+      drift: random() - 0.5, size: 0.5 + random() * 1.6
+    }));
+  })();
+
+  function drawAurora(t, audio) {
+    const unit = Math.min(H, W);
+    const volume = Math.min(1, audio.volume * 1.6);
+    const bright = Math.min(1, audio.brightness * 1.9 + volume * 0.3);
+    const layers = [
+      { x: 0.34, y: 0.43, span: 0.96, shift: -24 },
+      { x: 0.63, y: 0.50, span: 1.12, shift: 0 },
+      { x: 0.52, y: 0.35, span: 0.86, shift: 36 }
+    ];
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    for (const [index, layer] of layers.entries()) {
+      const phase = t * 0.31 + index * 2.1;
+      const centerX = W * layer.x + unit * 0.07 * Math.cos(phase);
+      const centerY = H * layer.y + unit * 0.075 * Math.sin(phase);
+      const points = [];
+
+      for (let i = 0; i <= AURORA_POINTS; i++) {
+        const u = i / AURORA_POINTS;
+        const fold = u * 12 + 2 * Math.sin(phase * 0.73 + u * 4);
+        const curl = (u - 0.5) * 6.8 + phase * 0.84;
+        const x = centerX + unit * ((u - 0.5) * layer.span
+          + 0.11 * Math.sin(fold - phase) + 0.09 * Math.cos(curl));
+        const y = centerY + unit * (0.065 * Math.sin(fold - phase)
+          + 0.065 * Math.sin(curl) + 0.025 * Math.sin(u * 27 + phase * 1.4));
+        const length = unit * (0.20 + volume * 0.25)
+          * (0.72 + 0.28 * Math.sin(fold * 0.65 + phase) ** 2);
+        const tilt = unit * (0.026 * Math.sin(curl + 0.8) + 0.018 * Math.cos(fold));
+        const edge = Math.sin(Math.PI * u) ** 0.7;
+        const ray = 0.65 + 0.35 * Math.sin(i * 1.9 + fold + phase) ** 2;
+        points.push({ x, y, length, tilt, strength: edge * ray * bright,
+          hue: audio.hue + layer.shift + 16 * Math.sin(fold * 0.7 + phase) });
+      }
+
+      for (let i = 0; i < AURORA_POINTS; i++) {
+        const p = points[i], next = points[i + 1];
+        const gradient = ctx.createLinearGradient(p.x, p.y + 3, p.x + p.tilt, p.y - p.length);
+        gradient.addColorStop(0, 'hsla(' + (p.hue + 30) + ',100%,76%,0)');
+        gradient.addColorStop(0.10, 'hsla(' + (p.hue + 18) + ',100%,70%,' + p.strength * 0.34 + ')');
+        gradient.addColorStop(0.36, 'hsla(' + p.hue + ',100%,58%,' + p.strength * 0.24 + ')');
+        gradient.addColorStop(1, 'hsla(' + (p.hue - 28) + ',100%,54%,0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y + 3);
+        ctx.lineTo(next.x, next.y + 3);
+        ctx.lineTo(next.x + next.tilt, next.y - next.length);
+        ctx.lineTo(p.x + p.tilt, p.y - p.length);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      for (const particle of particles.slice(0, Math.round(36 + volume * 184))) {
+        const p = points[Math.floor(particle.u * AURORA_POINTS)];
+        const progress = (particle.phase + t * particle.speed) % 1;
+        const orbit = phase + particle.phase * Math.PI * 2;
+        const x = p.x + p.tilt * progress + unit * particle.drift * 0.055 * Math.cos(orbit);
+        const y = p.y - p.length * progress + unit * 0.012 * Math.sin(orbit);
+        const alpha = Math.sin(progress * Math.PI) * p.strength * 0.48;
+        ctx.fillStyle = 'hsla(' + p.hue + ',100%,75%,' + alpha + ')';
+        ctx.fillRect(x, y, particle.size, particle.size * (2 + volume));
+      }
+    }
+    ctx.restore();
+  }
+
+
+  function fillSilhouette(points, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.moveTo(-4, H + 4);
-    ctx.lineTo(pts[0].x, pts[0].y);
-    for (const p of pts) ctx.lineTo(p.x, p.y);
-    ctx.lineTo(W + 4, pts[pts.length - 1].y);
-    ctx.lineTo(W + 4, H + 4);
+    for (const [index, point] of points.entries()) {
+      if (index === 0) ctx.moveTo(...point);
+      else ctx.lineTo(...point);
+    }
     ctx.closePath();
     ctx.fill();
   }
 
+  function drawMountains() {
+    for (const [points, color] of [[mountainFar, '#0a101a'], [mountainNear, '#020305']]) {
+      fillSilhouette([...points.map(({x, y}) => [x, y]), [W, H], [0, H]], color);
+    }
+  }
+
+  function drawForest() {
+    ctx.fillStyle = '#020405';
+    ctx.fillRect(0, horizonY + H * 0.025, W, H - horizonY);
+    for (const tree of forestTrees) {
+      fillSilhouette(tree.outline, tree.layer ? '#020405' : '#0a1318');
+    }
+  }
+
+  function drawCity() {
+    const unit = Math.min(H, W);
+    const ground = horizonY + unit * 0.025;
+    ctx.fillStyle = '#010203';
+    ctx.fillRect(0, ground, W, H - ground);
+
+    // Seattle: Space Needle, der gestufte Columbia Center und der spitze Smith Tower.
+    const buildings = [
+      [-.70,-.59,.05],[-.61,-.50,.08],[-.51,-.43,.056],[-.45,-.30,.049],
+      [-.30,-.22,.075],[-.24,-.15,.102],[-.16,-.08,.083],[-.09,.01,.132],
+      [.00,.085,.168],[.072,.132,.122],[.13,.20,.205],[.15,.22,.224],
+      [.20,.265,.163],[.25,.31,.143],[.30,.372,.095],[.36,.44,.068],
+      [.425,.51,.057],[.50,.62,.079],[.61,.74,.048]
+    ];
+    for (const [left, right, height] of buildings) {
+      ctx.fillRect(W / 2 + left * unit, ground - height * unit, (right - left) * unit, height * unit + 1);
+    }
+
+    const landmarks = [
+      { x: -.365, outline: [[-.019,0],[-.008,.209],[-.033,.221],[-.045,.234],
+        [-.032,.242],[-.011,.244],[-.003,.253],[-.002,.286],[.002,.286],
+        [.004,.253],[.012,.244],[.032,.242],[.045,.234],[.033,.221],
+        [.008,.209],[.019,0]] },
+      { x: .327, outline: [[-.029,0],[-.029,.118],[-.019,.118],[-.018,.139],
+        [-.003,.161],[-.002,.174],[.002,.174],[.003,.161],[.018,.139],
+        [.019,.118],[.029,.118],[.029,0]] }
+    ];
+    for (const landmark of landmarks) {
+      fillSilhouette(landmark.outline.map(([x, y]) =>
+        [W / 2 + (landmark.x + x) * unit, ground - y * unit]), '#010203');
+    }
+  }
+
   function draw(t) {
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#030612');
-    sky.addColorStop(0.55, '#0a1030');
-    sky.addColorStop(0.8, '#14224d');
-    sky.addColorStop(1, '#050816');
-    ctx.fillStyle = sky;
+    const audio = analyseAudio();
+    const visibility = Math.min(1, Math.max(0, (audio.volume - 0.005) * 30));
+    ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, H);
+    if (visibility === 0) return;
 
-    for (const s of stars) {
-      const a = 0.35 + 0.65 * Math.abs(Math.sin(t * s.speed + s.phase));
-      ctx.fillStyle = 'rgba(226, 232, 240, ' + a.toFixed(3) + ')';
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.save();
+    ctx.globalAlpha = visibility;
+    drawSky(t);
+    ctx.restore();
 
-    const {vol,hue}=spectrum(t);
-    ctx.globalCompositeOperation='lighter';
-    for(let layer=0;layer<3;layer++){
-      const phase=layer*1.8,base=H*(.48+layer*.075),height=H*(.19+.27*vol)*(1-layer*.12);
-      const steps=Math.min(230,Math.max(90,Math.floor(W/5)));
-      for(let i=0;i<=steps;i++){
-        const u=i/steps,x=(u*1.24-.12)*W;
-        const fold=Math.sin(u*14+phase+t*.31)+.42*Math.sin(u*29-phase-t*.22);
-        const y=base+H*(.065*Math.sin(u*6+phase+t*.24)+.035*fold);
-        const len=height*(.65+.35*Math.sin(u*8+phase+t*.38)**2);
-        const h=hue+layer*22+18*Math.sin(u*9+t*.25);
-        const a=(.09+.22*vol)*Math.sin(Math.PI*u)**.6*(.5+.5*Math.sin(u*35+phase+t*.4)**2),dx=W/steps*2.5;
-        const g=ctx.createLinearGradient(x,y,x+dx,y-len);
-        g.addColorStop(0,'hsla('+h+',95%,73%,'+a+')');g.addColorStop(.18,'hsla('+h+',93%,52%,'+(a*.72)+')');g.addColorStop(.68,'hsla('+(h+38)+',90%,55%,'+(a*.25)+')');g.addColorStop(1,'hsla('+(h+70)+',90%,65%,0)');
-        ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-dx,y);ctx.lineTo(x+dx,y+2);ctx.lineTo(x+dx+W*.035,y-len);ctx.lineTo(x-dx+W*.035,y-len);ctx.closePath();ctx.fill();
-      }
-    }
-    ctx.globalCompositeOperation = 'source-over';
-
-    drawRidge(ridgeFar, '#0e1738');
-    drawRidge(ridgeNear, '#060a1a');
+    drawAurora(t, audio);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, visibility * 2);
+    if (scene === FOREGROUND.mountains) drawMountains();
+    else if (scene === FOREGROUND.forest) drawForest();
+    else drawCity();
+    ctx.restore();
   }
 
   function frame(now) {
-    draw(reduced.matches ? 0 : now / 1000);
+    draw(reducedMotion.matches ? 0 : now / 1000);
     requestAnimationFrame(frame);
-  }
-
-  function showError(msg) {
-    errorEl.textContent = msg;
-    errorEl.hidden = false;
-  }
-
-  function hideError() {
-    errorEl.hidden = true;
-    errorEl.textContent = '';
   }
 
   async function startAudio() {
     hideError();
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) {
-      showError('Kein Mikrofon-Zugriff möglich. Bitte öffne die App über HTTPS (z. B. GitHub Pages) in einem aktuellen Browser.');
+      showError('Kein Mikrofon-Zugriff möglich. Bitte nutze einen aktuellen Browser über HTTPS.');
       return;
     }
-    starting=true;btnStart.disabled=true;statusEl.textContent="Warte auf Mikrofonfreigabe …";
+
+    starting = true;
+    btnStart.disabled = true;
+    setStatus('Warte auf Mikrofonfreigabe …');
+
     try {
       audioCtx = new AC();
       stream = await navigator.mediaDevices.getUserMedia({
@@ -269,83 +534,78 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
         video: false
       });
       if (audioCtx.state === 'suspended') {
-        try { await audioCtx.resume(); } catch (e) { /* bleibt ggf. gesperrt */ }
+        try { await audioCtx.resume(); } catch (e) {}
       }
-      if (audioCtx.state !== 'running') {
-        throw new Error('AudioContext ist nicht aktiv (Status: ' + audioCtx.state + ').');
-      }
+      if (audioCtx.state !== 'running') throw new Error('AudioContext ist nicht aktiv (' + audioCtx.state + ').');
+
       const source = audioCtx.createMediaStreamSource(stream);
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 2048;
-      waveData=new Float32Array(analyser.fftSize);
-      analyser.smoothingTimeConstant = 0.78;
+      analyser.smoothingTimeConstant = 0.82;
       source.connect(analyser);
       freqData = new Uint8Array(analyser.frequencyBinCount);
+      waveData = new Float32Array(analyser.fftSize);
       running = true;
-      btnStart.textContent = '⏹ Stoppen';
-      statusEl.textContent = 'Läuft: Summ oder singe – die Tonhöhe färbt das Nordlicht, die Lautstärke macht es länger und heller.';
+      btnStart.textContent = '■ Mikrofon stoppen';
+      setStatus('Aurora aktiv. Stimme verändert Farben, Breite und Pixelsturm.');
     } catch (err) {
       if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
       if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
-      analyser = null;
-      freqData = null;
+      analyser = null; freqData = null; waveData = null; running = false;
       const name = err && err.name;
       if (name === 'NotAllowedError' || name === 'SecurityError') {
-        showError('Mikrofon-Zugriff wurde verweigert. Erlaube das Mikrofon in den Browser-Einstellungen und tippe erneut auf «Start».');
+        showError('Mikrofon-Zugriff verweigert. Erlaube das Mikrofon und starte erneut.');
       } else if (name === 'NotFoundError' || name === 'OverconstrainedError') {
-        showError('Es wurde kein Mikrofon gefunden. Schliesse eines an und versuche es erneut.');
+        showError('Es wurde kein Mikrofon gefunden.');
       } else {
-        showError('Das Mikrofon konnte nicht gestartet werden.' + (err && err.message ? ' ' + err.message : ''));
+        showError('Das Mikrofon konnte nicht gestartet werden. ' + (err && err.message ? err.message : ''));
       }
-      statusEl.textContent='Vorschau aktiv. Mikrofon erneut starten.';
-    } finally {starting=false;btnStart.disabled=false;}
+      setStatus('Mikrofon nicht aktiv. Du kannst trotzdem die Szene wechseln.');
+    } finally {
+      starting = false;
+      btnStart.disabled = false;
+    }
   }
 
   function stopAudio() {
     running = false;
     if (stream) { stream.getTracks().forEach(tr => tr.stop()); stream = null; }
     if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
-    analyser = null;
-    freqData = null;
-    btnStart.textContent = '🎤 Start';
-    statusEl.textContent = 'Gestoppt. Tippe auf «Start», um wieder zuzuhören.';
+    analyser = null; freqData = null; waveData = null;
+    btnStart.textContent = '🎤 Mikrofon starten';
+    setStatus('Gestoppt. Du kannst die Szenen weiter ausprobieren oder das Mikrofon neu starten.');
   }
 
   btnStart.addEventListener('click', () => {
-    if(starting)return;if (running) stopAudio(); else startAudio();
+    if (starting) return;
+    if (running) stopAudio(); else startAudio();
   });
 
   btnShot.addEventListener('click', () => {
     hideError();
-    const out = document.createElement('canvas');
-    out.width = canvas.width;
-    out.height = canvas.height;
-    out.getContext('2d').drawImage(canvas, 0, 0);
-    let url;
     try {
-      url = out.toDataURL('image/png');
-    } catch (e) {
-      showError('Screenshot fehlgeschlagen: ' + (e && e.message ? e.message : e));
-      return;
-    }
-    const name = 'voice-aurora-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
-    if ('download' in HTMLAnchorElement.prototype) {
+      const out = document.createElement('canvas');
+      out.width = canvas.width;
+      out.height = canvas.height;
+      out.getContext('2d').drawImage(canvas, 0, 0);
+      const url = out.toDataURL('image/png');
+      const name = 'voice-aurora-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png';
       const a = document.createElement('a');
       a.href = url;
       a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
-      statusEl.textContent = 'Screenshot als PNG gespeichert: ' + name;
-    } else {
-      window.open(url, '_blank');
-      statusEl.textContent = 'Screenshot geöffnet – lange drücken, um das Bild zu speichern.';
+      setStatus('Bild gespeichert: ' + name);
+    } catch (e) {
+      showError('Screenshot fehlgeschlagen: ' + (e && e.message ? e.message : e));
     }
   });
 
   window.addEventListener('pagehide', stopAudio);
   window.addEventListener('resize', resize);
   resize();
+  setScene(FOREGROUND.mountains);
   requestAnimationFrame(frame);
 })();
 </script>
